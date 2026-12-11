@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 360
     steps:
       - name: Checkout device tree
@@ -43,12 +43,17 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            git gnupg flex bison build-essential zip unzip curl wget \
-            zlib1g-dev gcc-multilib g++-multilib libc6-dev-i386 \
-            libncurses5 lib32z1 lib32stdc++6 libxml2-utils xsltproc \
-            fontconfig python-is-python3 ccache rsync bc lz4 cpio \
-            openjdk-11-jdk-headless libssl-dev
+          for p in git gnupg flex bison build-essential zip unzip curl wget \
+                   zlib1g-dev gcc-multilib g++-multilib libc6-dev-i386 \
+                   libxml2-utils xsltproc fontconfig python-is-python3 \
+                   ccache rsync bc lz4 cpio libssl-dev lib32z1 lib32stdc++6; do
+            sudo apt-get install -y --no-install-recommends "$p" || echo "::warning::skip $p"
+          done
+          sudo apt-get install -y --no-install-recommends libncurses5 \
+            || sudo apt-get install -y --no-install-recommends libncurses6 || true
+          sudo apt-get install -y --no-install-recommends openjdk-11-jdk-headless \
+            || sudo apt-get install -y --no-install-recommends openjdk-17-jdk-headless \
+            || sudo apt-get install -y --no-install-recommends default-jdk || true
           curl -sSL https://storage.googleapis.com/git-repo-downloads/repo -o /tmp/repo
           sudo install -m 755 /tmp/repo /usr/local/bin/repo
           gcc --version | head -1; python3 --version; repo --version | head -1
