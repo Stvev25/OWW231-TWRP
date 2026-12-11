@@ -108,11 +108,11 @@ TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH)
 # AVB（保持与原镜像一致；解锁状态下不校验）
 # ---------------------------------------------------------------------------
 BOARD_AVB_ENABLE := true
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
+# BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 BOARD_AVB_RECOVERY_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
 BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
 BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 1
-BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
+BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 0
 PLATFORM_SECURITY_PATCH := 2099-12-31
 
 # ---------------------------------------------------------------------------
