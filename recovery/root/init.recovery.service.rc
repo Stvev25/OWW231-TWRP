@@ -1,32 +1,6 @@
-# ---- 2026-12-30：把 sw5100 bootstrap 从「recovery 的 wrapper」改成「与 recovery 并行的独立 service」----
-#
-# 之前（v9）是把 `service recovery` 整个换成 sw5100-recovery-launcher.sh，由它在最后
-# exec /system/bin/recovery。这么做的代价是：launcher 里任何一步卡住（等
-# hwservicemanager.ready、mount modem、lptools map system/vendor、insmod…），PID 1 就永远
-# 到不了 exec，表现就是"进不去 recovery"——屏幕停在 splash 或全黑，adb 也不一定有。
-#
-# 现在 recovery 完全走 TWRP 原生路径（这一处定义和 TWRP 自己生成的一模一样），
-# bootstrap 作为 class core 的 oneshot service 并行跑：它慢、它失败，UI 都能起来。
-# 解密前真正关键的 HAL 顺序，仍然由 patches/0007 在 fscrypt_initialize_systemwide_keys()
-# 里再补一次（等 vendor 挂好、按 1000:1000+drmrpc 起 qseecom-service / keymaster@4.0 /
-# gatekeeper），所以两条路互为兜底。
-# ---- 2026-12-31 [v11] 关掉 recovery 的 SELinux ----
-# 内核 cmdline 里也补了 androidboot.selinux=permissive，这里是第二道保险：
-# early-init 阶段直接把 enforce 写 0，并声明 ro.boot.selinux=permissive，
-# 这样 TWRP 起来就是 permissive，vendor HAL / qseecomd 不会被再拒一次权限。
-on early-init
-    write /sys/fs/selinux/enforce 0
-    setprop ro.boot.selinux permissive
-
-service sw5100-bootstrap /system/bin/sh /system/bin/sw5100-bootstrap.sh
-    class core
-    user root
-    seclabel u:r:recovery:s0
-    oneshot
-
-service recovery /system/bin/recovery
+# TWRP normally defines this service in its generated init.recovery.service.rc.
+# Run a small wrapper first so vendor TEE HALs are registered before the recovery
+# binary's FBE keymaster client enumerates services.
+service recovery /system/bin/sh /system/bin/sw5100-recovery-launcher.sh
     socket recovery stream 422 system system
     seclabel u:r:recovery:s0
-
-on boot
-    start sw5100-bootstrap

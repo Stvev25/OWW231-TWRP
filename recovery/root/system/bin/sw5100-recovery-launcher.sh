@@ -9,14 +9,6 @@ log() { echo "$*" >> "$LOG" 2>&1; }
 : > "$LOG"
 log "bootstrap start"
 
-# [OWW251] 我们的 init.recovery.qcom.rc on boot 只 chmod 了旧的几个二进制，
-# dropuid / 4.0 HAL / lptools / resetprop 需要在这里补一次可执行位。
-chmod 0755 /system/bin/sw5100-dropuid /system/bin/lptools /system/bin/resetprop 2>/dev/null
-chmod 0755 /vendor/bin/hw/android.hardware.keymaster@4.0-service-qti 2>/dev/null
-chmod 0755 /vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service 2>/dev/null
-chmod 0755 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service-qti 2>/dev/null
-chmod 0755 /vendor/bin/qseecomd 2>/dev/null
-
 # SELinux permissive was requested in init.recovery.qcom.rc; reinforce it here.
 echo 0 > /sys/fs/selinux/enforce 2>/dev/null
 
